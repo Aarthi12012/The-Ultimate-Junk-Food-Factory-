@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Ultimate Junk Food Factory</title>
+    <style>
+        :root {
+            --bg-color: #f4f4f9;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --accent-color: #ff6b6b;
+            --accent-hover: #ff4747;
+            --border-color: #e0e0e0;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text-color: #f4f4f9;
+            --accent-color: #ff8787;
+            --accent-hover: #ff6b6b;
+            --border-color: #444444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* MAIN SELECTION HUB */
+        .hub-container {
+            max-width: 900px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .hub-card {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 1.5rem;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .hub-card:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+
+        /* FACTORY PAGES (HIDDEN BY DEFAULT) */
+        .factory-page {
+            max-width: 700px;
+            margin: 0 auto 40px auto;
+            display: none;
+        }
+
+        .active-page {
+            display: block !important;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+
+        button.action-btn {
+            width: 100%;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+
+        button.action-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .back-btn {
+            background-color: #7f8c8d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        /* RECIPE PAGE DESIGN */
+        .recipe-header {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: var(--accent-color);
+        }
+
+        .recipe-step-list {
+            margin-left: 20px;
+            margin-top: 15px;
+        }
+
+        .recipe-step-list li {
+            margin-bottom: 12px;
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+
+        /* POPUP SYSTEM */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 550px;
+            width: 90%;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+
+        .favorites-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .favorites-list li {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-color);
+            margin-bottom: 10px;
+            border-radius: 6px;
+        }
+
+        #joke-text {
+            font-size: 1.3rem;
+            text-align: center;
+            margin: 20px 0;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🍔 Ultimate Junk Food Factory 🍟</h1>
+        <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+    </header>
+
+    <!-- PAGE 1: THE MAIN HUBS SCREEN -->
+    <div id="hub-page" class="factory-page active-page">
+        <div class="hub-container">
+            <div class="hub-card" onclick="navigateTo('burger-page')">🍔 Burger Creator</div>
+            <div class="hub-card" onclick="navigateTo('pizza-page')">🍕 Pizza Creator</div>
+            <div class="hub-card" onclick="navigateTo('fries-page')">🍟 Fries Lab</div>
+            <div class="hub-card" onclick="navigateTo('dessert-page')">🍩 Dessert Creator</div>
+            <div class="hub-card" onclick="triggerRandomRecipe()">🎲 Random Recipe Generator</div>
+            <div class="hub-card" onclick="navigateTo('joke-page')">😂 Funny Food Jokes</div>
+            <div class="hub-card" onclick="navigateTo('notebook-page')">📖 Saved Recipes Notebook</div>
+        </div>
+    </div>
+
+    <!-- PAGE 2: BURGER SELECTION -->
+    <div id="burger-page" class="factory-page">
+        <button class="back-btn" onclick="navigateTo('hub-page')">⬅ Back to Main Menu</button>
+        <div class="card">
+            <h2>🍔 Choose Your Style</h2>
+            <div class="form-group">
+                <label>Select Burger Variety:</label>
+                <select id="burger-style">
+                    <option value="Classic Beef Cheeseburger">Classic Beef Cheeseburger</option>
+                    <option value="Crispy Buttermilk Chicken Burger">Crispy Buttermilk Chicken Burger</option>
+                    <option value="Ultimate Plant-Based Veggie Burger">Ultimate Plant-Based Veggie Burger</option>
+                </select>
+            </div>
+            <button class="action-btn" onclick="goToRecipe('Burger')">Next: View Step-By-Step Recipe ➔</button>
+        </div>
+    </div>
+
+    <!-- PAGE 3: PIZZA SELECTION -->
+    <div id="pizza-page" class="factory-page">
+        <button class="back-btn" onclick="navigateTo('hub-page')">⬅ Back to Main Menu</button>
+        <div class="card">
+            <h2>🍕 Choose Your Style</h2>
+            <div class="form-group">
+                <label>Select Pizza Variety:</label>
+                <select id="pizza-style">
+                    <option value="Double Pepperoni Stuffed Crust">Double Pepperoni Stuffed Crust</option>
+                    <option value="Creamy Garlic Chicken Alfredo Pizza">Creamy Garlic Chicken Alfredo Pizza</option>
+                    <option value="Smoky BBQ Feast Pizza">Smoky BBQ Feast Pizza</option>
+                </select>
+            </div>
+            <button class="action-btn" onclick="goToRecipe('Pizza')">Next: View Step-By-Step Recipe ➔</button>
+        </div>
+    </div>
+
+    <!-- PAGE 4: FRIES SELECTION -->
+    <div id="fries-page" class="factory-page">
+        <button class="back-btn" onclick="navigateTo('hub-page')">⬅ Back to Main Menu</button>
+        <div class="card">
+            <h2>🍟 Choose Your Style</h2>
+            <div class="form-group">
+                <label>Select Fry Variety:</label>
+                <select id="fries-style">
+                    <option value="Loaded Chili Cheese Waffle Fries">Loaded Chili Cheese Waffle Fries</option>
+                    <option value="Garlic Parmesan Herb Curly Fries">Garlic Parmesan Herb Curly Fries</option>
+                    <option value="Cajun Buffalo Spiced Shoestrings">Cajun Buffalo Spiced Shoestrings</option>
+                </select>
+            </div>
+            <button class="action-btn" onclick="goToRecipe('Fries')">Next: View Step-By-Step Recipe ➔</button>
+        </div>
+    </div>
+
+    <!-- PAGE 5: DESSERT SELECTION -->
+    <div id="dessert-page" class="factory-page">
+        <button class="back-btn" onclick="navigateTo('hub-page')">⬅ Back to Main Menu</button>
+        <div class="card">
+            <h2>🍩 Choose Your Style</h2>
+            <div class="form-group">
+                <label>Select Dessert Variety:</label>
+                <select id="dessert-style">
+                    <option value="Fudge Brownie Overload">Gooey Fudge Brownie Overload</option>
+                    <option value="Glazed Donut Ice Cream Sundae">Glazed Donut Ice Cream Sundae</option>
+                    <option value="Belgian Waffle Crunch Stack">Belgian Waffle Crunch Stack</option>
+                </select>
+            </div>
+            <button class="action-btn" onclick="goToRecipe('Dessert')">Next: View Step-By-Step Recipe ➔</button>
+        </div>
+    </div>
+
+    <!-- PAGE 6: ACTUAL INSTRUCTIONAL STEP-BY-STEP PAGE -->
+    <div id="recipe-instruction-page" class="factory-page">
+        <button id="recipe-back-pointer" class="back-btn" onclick="navigateTo('hub-page')">⬅ Back</button>
+        <div class="card">
+            <div id="recipe-title-display" class="recipe-header">Recipe Heading</div>
+            <hr style="border: 0; height: 1px; background: var(--border-color); margin-bottom: 15px;">
+            <ol id="recipe-steps-display" class="recipe-step-list">
+                <!-- Javascript will paste lists item step nodes here dynamically -->
+            </ol>
+            <button class="action-btn" style="background-color: #2ecc71; margin-top: 25px;" onclick="saveRecipeToNotebook()">❤️ Save This Recipe to My Notebook</button>
+        </div>
+    </div>
+
+    <!-- PAGE 7: JOKES SYSTEM -->
+    <div id="joke-page" class="factory-page">
+        <button class="back-btn" onclick="navigateTo('hub-page')">⬅ Back to Main Menu</button>
+        <div class="card">
+            <h2>😂 Fresh Kitchen Jokes</h2>
+            <p id="joke-text">Press button to load comedy gold...</p>
+            <button class="action-btn" onclick="getJoke()">Tell Me Another Joke</button>
+        </div>
+    </div>
+
+    <!-- PAGE 8: SAVED RECIPES NOTEBOOK -->
+    <div id="notebook-page" class="factory-page">
+        <button class="back-btn" onclick="navigateTo('hub-page')">⬅ Back to Main Menu</button>
+        <div class="card">
+            <h2>📖 Saved Recipes Notebook</h2>
+            <ul id="favorites-list" class="favorites-list">
+                <!-- Elements load up here dynamically -->
+            </ul>
+        </div>
+    </div>
+
+    <!-- RECIPE POPUP MODAL (USED ONLY FOR RANDOM GENERATOR OVERLAYS) -->
+    <div id="popup-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closePopup()">&times;</span>
+            <h2 id="popup-title" style="color: var(--accent-color); margin-bottom: 15px;">Modal Title</h2>
+            <ol id="popup-steps" class="recipe-step-list" style="margin-bottom: 20px;"></ol>
+            <button class="action-btn" style="background-color: #2ecc71;" onclick="savePopupRecipe()">❤️ Save Recipe to Notebook</button>
+        </div>
+    </div>
+
+    <script>
+        // NAVIGATION ENGINE
+        function navigateTo(pageId) {
+            const pages = document.querySelectorAll('.factory-page');
+            pages.forEach(p => p.classList.remove('active-page'));
+            document.getElementById(pageId).classList.add('active-page');
+        }
+
+        // LIGHT & DARK THEME TOGGLE
+        function toggleTheme() {
+            const body = document.body;
+            const btn = document.querySelector('.theme-toggle');
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                btn.textContent = '🌙 Dark Mode';
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                btn.textContent = '☀️ Light Mode';
+            }
+        }
+
+        // STEP-BY-STEP RECIPE STORAGE
+        const recipeDatabase = {
+            "Classic Beef Cheeseburger": [
+                "Form premium fresh ground beef into a tight 1/4 pound round patty.",
+                "Season generously with sea salt and cracked black pepper on both sides.",
+                "Sear inside a screaming hot cast iron skillet for 3 minutes until a beautiful brown crust forms.",
+                "Flip the beef patty and immediately drape a thick slice of sharp Cheddar cheese over the top.",
+                "Cover the pan with a lid for 1 minute to complete melting the cheese flawlessly.",
+                "Toast a soft brioche bun with butter, add special sauce, set the patty inside and enjoy."
+            ],
+            "Crispy Buttermilk Chicken Burger": [
+                "Submerge fresh chicken breast tenders inside seasoned buttermilk liquid for 4 hours.",
+                "Dredge the soaked chicken inside flour spiked with garlic powder, paprika, cayenne, and salt.",
+                "Drop cautiously into vegetable oil preheated to exactly 350°F.",
+                "Fry for 6-8 minutes until crisp, golden brown, and cooked safely through.",
+                "Drain completely on metal racks before placing onto a toasted sesame seed bun with mayo and pickles."
+            ],
+            "Ultimate Plant-Based Veggie Burger": [
+                "Mash black beans, roasted mushrooms, cooked quinoa, and breadcrumbs inside a large mixing bowl.",
+                "Stir in smoked paprika, onion powder, Worcestershire sauce, and egg binder.",
+                "Shape the composite mix firmly into neat burger patties and chill inside freezer for 15 minutes.",
+                "Pan fry over medium heat in olive oil for 4 minutes per side until crisp edges establish.",
+                "Serve immediately on a toasted multi-grain bun with lettuce, tomato, and avocado spreads."
+            ],
+            "Double Pepperoni Stuffed Crust": [
+                "Roll out fresh yeast pizza dough across a baking screen, extending 1 inch past the edges.",
+                "Lay string-cheese pieces around the perimeter, then fold the outer crust excess back inward over the cheese.",
+                "Ladle zesty Italian crushed tomato herb sauce across the middle circle floor.",
+                "Scatter shredded Mozzarella cheese across the layer, then add a heavy blanket of spicy pepperoni rings.",
+                "Bake in a screaming 450°F oven for 12-14 minutes until the cheese crust blisters into a golden finish."
+            ],
+            "Creamy Garlic Chicken Alfredo Pizza": [
+                "Stretch artisan thin-crust dough onto a greased flat cookie sheet.",
+                "Coat the surface in a thick, rich layer of garlic heavy-cream parmesan Alfredo sauce.",
+                "Distribute chopped char-broiled grilled chicken strips and chopped spinach leaves evenly.",
+                "Cover entirely with a mix of shredded Fontina and Mozzarella cheese.",
+                "Bake until crispy and bubbling, finish with a sprinkle of crushed red pepper flakes."
+            ],
+            "Smoky BBQ Feast Pizza": [
+                "Stretch standard hand-tossed dough over your pizza baking stone wheel.",
+                "Use sweet hickory woodsmoke BBQ sauce as the main base instead of tomato sauce.",
+                "Add caramelized sweet red onions, diced roasted chicken breast, and smoked Gouda cheese shreds.",
+                "Bake until cheese is fully melted and golden brown.",
+                "Top off with freshly chopped cilantro herb leaves immediately upon pulling out of the heat."
+            ],
+            "Loaded Chili Cheese Waffle Fries": [
+                "Spread frozen seasoned grid-cut waffle potatoes across an open baking tray sheet.",
+                "Bake at 420°F for 22 minutes until extra crispy, tossing once halfway through.",
+                "Warm up a pot of thick beef chili con carne over the stovetop burner.",
+                "Transfer the crispy waffle spuds onto an oven-safe plate and pour the hot chili across them.",
+                "Garnish with a heavy handful of shredded cheddar cheese, return to oven for 2 minutes to melt."
+            ],
+            "Garlic Parmesan Herb Curly Fries": [
+                "Pass fresh russet potatoes through a spiralizer tool to form beautiful curly loops.",
+                "Soak curly potato coils in ice-cold salted water for 30 minutes to purge extra starches.",
+                "Pat dry completely, then deep fry at 375°F until golden crisp.",
+                "Immediately transfer to a steel bowl, drizzle with melted butter, minced garlic, parsley, and grated Parmesan."
+            ],
+            "Cajun Buffalo Spiced Shoestrings": [
+                "Thinly slice potatoes into classic matchstick shoe-string shapes.",
+                "Flash fry them in clean hot oil for 4-5 minutes until they look light and crisp.",
+                "Toss inside a large paper bag with Louisiana Cajun spice powder mixture directly.",
+                "Serve alongside a small dipping bowl of fiery buffalo hot wing glaze and blue cheese sauce."
+            ],
+            "Fudge Brownie Overload": [
+                "Melt unsalted real butter together with high-quality dark chocolate chips over hot steam water.",
+                "Whisk white granulated sugar and eggs vigorously into the chocolate until smooth and glossy.",
+                "Gently fold in cocoa powder, a pinch of salt, and a small scoop of all-purpose flour.",
+                "Pour into a square pan lined with parchment paper and bake at 350°F for exactly 22 minutes.",
+                "Let it cool down completely to achieve that perfect dense, fudgy, decadent texture."
+            ],
+            "Glazed Donut Ice Cream Sundae": [
+                "Slice a fresh, soft yeast-raised glazed donut cleanly in half horizontally like a bagel.",
+                "Toast the open cut sides on a warm pan for 30 seconds until the sugar crystal shell starts carmelizing.",
+                "Place the bottom donut half into a deep dessert dish.",
+                "Drop two giant, heavy scoops of premium vanilla bean ice cream directly onto the center core.",
+                "Cap it off with the top half of the warm donut, smother in chocolate syrup, and eat fast!"
+            ],
+            "Belgian Waffle Crunch Stack": [
+                "Whisk flour, sugar, baking powder, egg yolks, vegetable oil, and buttermilk in a bowl.",
+                "Beat the remaining egg whites separately to stiff peaks, then gently fold into the main batter.",
+                "Pour into a hot greased Belgian waffle iron and close, cooking until golden steam stops.",
+                "Stack waffles high with layers of whipped cream and crushed crunchy waffle cone bits between them."
+            ]
+        };
+
+        // RUNTIME STATE FOR SAVED DATA
+        let activePageItemTitle = "";
+        let activePageItemSteps = [];
+        let savedNotebook = [];
+        let activePopupText = "";
+
+        // GENERATE STEP BY STEP RECIPE PAGE VIEW
+        function goToRecipe(foodGroup) {
+            let selectedItem = "";
+            if(foodGroup === 'Burger') { selectedItem = document.getElementById('burger-style').value; document.getElementById('recipe-back-pointer').setAttribute('onclick', "navigateTo('burger-page')"); }
+            if(foodGroup === 'Pizza') { selectedItem = document.getElementById('pizza-style').value; document.getElementById('recipe-back-pointer').setAttribute('onclick', "navigateTo('pizza-page')"); }
+            if(foodGroup === 'Fries') { selectedItem = document.getElementById('fries-style').value; document.getElementById('recipe-back-pointer').setAttribute('onclick', "navigateTo('fries-page')"); }
+            if(foodGroup === 'Dessert') { selectedItem = document.getElementById('dessert-style').value; document.getElementById('recipe-back-pointer').setAttribute('onclick', "navigateTo('dessert-page')"); }
+
+            const steps = recipeDatabase[selectedItem];
+            if(!steps) return;
+
+            activePageItemTitle = selectedItem;
+            activePageItemSteps = steps;
+
+            // Render text out onto the screen DOM elements
+            document.getElementById('recipe-title-display').innerText = `📜 How To Create: ${selectedItem}`;
+            const stepsUl = document.getElementById('recipe-steps-display');
+            stepsUl.innerHTML = "";
+            
+            steps.forEach(step => {
+                const li = document.createElement('li');
+                li.innerText = step;
+                stepsUl.appendChild(li);
+            });
+
+            navigateTo('recipe-instruction-page');
+        }
+
+        // SAVE RECIPE ACTION FROM STEP PAGE
+        function saveRecipeToNotebook() {
+            const recipeString = `--- ${activePageItemTitle} ---\n` + activePageItemSteps.map((s,i)=>`${i+1}. ${s}`).join('\n');
+            if(!savedNotebook.includes(recipeString)) {
+                savedNotebook.push(recipeString);
+                renderNotebookList();
+                alert("Recipe saved cleanly into your Notebook tab!");
+            } else {
+                alert("This recipe is already safe inside your Notebook!");
+            }
+        }
+
+        // RANDOM POPUP CONCOCTION LOGIC
+        function triggerRandomRecipe() {
+            const keys = Object.keys(recipeDatabase);
+            const luckyChoice = keys[Math.floor(Math.random() * keys.length)];
+            const steps = recipeDatabase[luckyChoice];
+
+            document.getElementById('popup-title').innerText = `🎲 Random Choice: ${luckyChoice}`;
+            const list = document.getElementById('popup-steps');
+            list.innerHTML = "";
+            
+            steps.forEach(s => {
+                const li = document.createElement('li');
+                li.innerText = s;
+                list.appendChild(li);
+            });
+
+            activePopupText = `--- ${luckyChoice} ---\n` + steps.map((s,i)=>`${i+1}. ${s}`).join('\n');
+            document.getElementById('popup-modal').style.display = 'flex';
+        }
+
+        function closePopup() {
+            document.getElementById('popup-modal').style.display = 'none';
+        }
+
+        function savePopupRecipe() {
+            if(!savedNotebook.includes(activePopupText)) {
+                savedNotebook.push(activePopupText);
+                renderNotebookList();
+                alert("Random recipe added to Notebook!");
+                closePopup();
+            } else {
+                alert("Already saved!");
+            }
+        }
+
+        // REMOVE & RENDER NOTEBOOK CODES
+        function deleteSaved(idx) {
+            savedNotebook.splice(idx, 1);
+            renderNotebookList();
+        }
+
+        function renderNotebookList() {
+            const listEl = document.getElementById('favorites-list');
+            listEl.innerHTML = "";
+
+            if(savedNotebook.length === 0) {
+                listEl.innerHTML = "<li style='text-align:center;'>Your notebook is empty. Choose a food item, open its recipe, and click save!</li>";
+                return;
+            }
+
+            savedNotebook.forEach((recipe, i) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<pre style="white-space: pre-line; font-family: inherit; font-size:1rem; margin-bottom:15px;">${recipe}</pre>
+                                <button onclick="deleteSaved(${i})" style="background:#ff3333; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-weight:bold;">Delete Recipe</button>`;
+                listEl.appendChild(li);
+            });
+        }
+
+        // JOKES ENGINE
+        const jokes = [
+            "Why did the burger go to the gym? To get better buns!",
+            "What do you call a fake pizza? A pepper-phony!",
+            "Why did the tomato blush? Because it saw the salad dressing!",
+            "What is a pizza's favorite movie? Pie Hard.",
+            "Why are brownies great at keeping secrets? Because they are rich, dark, and fudgy!"
+        ];
+
+        function getJoke() {
+            const index = Math.floor(Math.random() * jokes.length);
+            document.getElementById('joke-text').innerText = jokes[index];
+        }
+
+        // Close modal on random clicks safely
+        window.onclick = function(e) {
+            const m = document.getElementById('popup-modal');
+            if(e.target == m) m.style.display = 'none';
+        }
+
+        // BOOTSTRAP INITIAL CONDITIONS
+        getJoke();
+        renderNotebookList();
+    </script>
+</body>
+</html>
